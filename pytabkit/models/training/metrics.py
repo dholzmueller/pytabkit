@@ -9,7 +9,7 @@ import copy
 
 from pytabkit.models.data.data import DictDataset, TaskType
 from pytabkit.models.data.nested_dict import NestedDict
-from pytabkit.models.torch_utils import cat_if_necessary, torch_np_quantile
+from pytabkit.models.torch_utils import torch_np_quantile
 from pytabkit.models.training.auc_mu import auc_mu_impl
 
 
@@ -122,8 +122,7 @@ def get_y_probs(y: torch.Tensor, n_classes: int) -> torch.Tensor:
     if torch.is_floating_point(y):
         raise ValueError(f'get_y_probs() expects y with non-floating dtype')
     if len(y.shape) > 2:
-        # recursion
-        return cat_if_necessary([get_y_probs(y[i], n_classes) for i in range(y.shape[0])], dim=0)
+        return torch.stack([get_y_probs(y_slice, n_classes) for y_slice in y], dim=0)
 
     return torch.bincount(y.squeeze(-1), minlength=n_classes).to(torch.float32) / y.shape[0]
 
