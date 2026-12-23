@@ -3,7 +3,10 @@ import torch.nn.functional as F
 from typing import Dict
 
 # ------ from fastai2
-from torch.jit import script
+try:
+    from torch.jit import script
+except ImportError:  # removed in PyTorch 2.16
+    def script(fn): return fn
 
 from pytabkit.models.data.data import TensorInfo, DictDataset
 from pytabkit.models.nn_models.base import Variable, Fitter, FitterFactory, FunctionFitter, Layer
